@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JD 분석 툴</title>
+  <style>
+    :root {
+      --ink: #222222;
+      --muted: #555555;
+      --line: #d9d9d9;
+      --soft: #f4f4f4;
+      --accent: #175e8c;
+      --pass: #1a7f3a;
+      --warn: #b8860b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #ffffff;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      line-height: 1.7;
+      font-size: 16px;
+      word-break: keep-all;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+    header {
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 2px solid var(--accent);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.3;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 17px;
+      margin: 0;
+    }
+    .input-section {
+      background: var(--soft);
+      padding: 24px;
+      border-radius: 8px;
+      margin-bottom: 32px;
+    }
+    .input-section h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+    }
+    label.field {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+    label.field .hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(23, 94, 140, 0.15);
+    }
+    .row {
+      display: flex;
+      gap: 24px;
+      margin-top: 16px;
+    }
+    .row > div {
+      flex: 1;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 20px;
+    }
+    .btn:hover {
+      background: #124e6e;
+    }
+    .btn:disabled {
+      background: #9ba8b3;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: #6c757d;
+    }
+    .btn-secondary:hover {
+      background: #5a6268;
+    }
+    .status {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 15px;
+      display: none;
+    }
+    .status.loading {
+      display: block;
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+    }
+    .status.error {
+      display: block;
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .status.success {
+      display: block;
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    /* 결과 섹션 */
+    .result-section {
+      margin: 0 0 32px;
+      padding: 24px 0;
+      border-top: 1px solid var(--line);
+    }
+    .result-section:first-child {
+      border-top: none;
+    }
+    .result-section h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      line-height: 1.4;
+      color: var(--accent);
+    }
+    .result-section h3 {
+      margin: 20px 0 8px;
+      font-size: 17px;
+    }
+    .result-section p {
+      margin: 0 0 12px;
+    }
+    .result-section table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 8px;
+      font-size: 15px;
+    }
+    .result-section th, .result-section td {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .result-section thead th {
+      background: var(--soft);
+      font-weight: 400;
+    }
+    .result-section tbody th {
+      background: var(--soft);
+      font-weight: 400;
+      width: 28%;
+    }
+    .result-section ul, .result-section ol {
+      margin: 0 0 12px;
+      padding-left: 1.4em;
+    }
+    .result-section li {
+      margin: 0 0 6px;
+    }
+    .result-section pre {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border-radius: 4px;
+      margin: 0 0 12px;
+    }
+    .pass { color: var(--pass); font-weight: 700; }
+    .check { color: var(--muted); }
+    .note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .badge-pass { background: #e3f5e8; color: var(--pass); }
+    /* 결과領域 비었을 때 */
+    #result-area {
+      display: none;
+    }
+    /* 마크다운 표 스타일 보정 */
+    .result-section table caption {
+      caption-side: top;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: left;
+    }
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @media (max-width: 640px) {
+      main { padding: 24px 16px 48px; }
+      h1 { font-size: 24px; }
+      .row { flex-direction: column; gap: 16px; }
+      .input-section { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>JD 분석 툴</h1>
+    <p class="subtitle">공고 JD를 입력하면 LLM이 분석해서 채용 지원 준비에 필요한 7개 항목을 만들어 드려요.</p>
+  </header>
+
+  <!-- 입력 섹션 -->
+  <section class="input-section">
+    <h2>1. 입력</h2>
+
+    <label class="field">
+      공고 JD <span class="hint">— 공고 원문 전체를 붙여넣어 주세요</span>
+    </label>
+    <textarea id="jd-text" placeholder="공고 제목, 회사, 마감일, 경력 요건, 업무 내용, 연봉, 고용형태 등 공고 전체 텍스트를 여기에 붙여넣어 주세요."></textarea>
+
+    <div class="row">
+      <div>
+        <label class="field">
+          사용자 이력 <span class="hint">— 있으면 붙여넣고, 없으면 비워 두세요</span>
+        </label>
+        <textarea id="user-profile" placeholder="경력, 자격증, 보유 역량 등 사용자 정보를 간략히 적어 주세요. 없으면 비워 두어도 분석해요."></textarea>
+      </div>
+    </div>
+
+    <button class="btn" id="analyze-btn" type="button">
+      <span id="btn-text">분석하기</span>
+    </button>
+
+    <div class="status" id="status"></div>
+  </section>
+
+  <!-- 결과 섹션 -->
+  <div id="result-area">
+    <p class="note" style="margin-bottom:20px;">아래 결과는 LLM이 생성한 초안이에요. 실제 지원 전에 내용과 수치를 직접 확인해 주세요.</p>
+
+    <!-- 1. JD 요약 -->
+    <section class="result-section" id="sec-jd-summary">
+      <h2>1. JD 요약</h2>
+      <div id="jd-summary-content"></div>
+    </section>
+
+    <!-- 2. 조건 충족 판정 -->
+    <section class="result-section" id="sec-condition">
+      <h2>2. 조건 충족 판정</h2>
+      <div id="condition-content"></div>
+    </section>
+
+    <!-- 3. 맞춤형 이력서 초안 -->
+    <section class="result-section" id="sec-resume">
+      <h2>3. 맞춤형 이력서 초안</h2>
+      <div id="resume-content"></div>
+    </section>
+
+    <!-- 4. 보완 체크리스트 -->
+    <section class="result-section" id="sec-checklist">
+      <h2>4. 보완 체크리스트</h2>
+      <div id="checklist-content"></div>
+    </section>
+
+    <!-- 5. 제출 전 확인 -->
+    <section class="result-section" id="sec-pre-submit">
+      <h2>5. 제출 전 확인 항목</h2>
+      <div id="pre-submit-content"></div>
+    </section>
+
+    <!-- 6. 다음 행동 -->
+    <section class="result-section" id="sec-next">
+      <h2>6. 다음 행동</h2>
+      <div id="next-content"></div>
+    </section>
+
+    <!-- 7. 알림 메일 -->
+    <section class="result-section" id="sec-email">
+      <h2>7. 알림 메일</h2>
+      <div id="email-content"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+  const jdText = document.getElementById('jd-text');
+  const userProfile = document.getElementById('user-profile');
+  const analyzeBtn = document.getElementById('analyze-btn');
+  const btnText = document.getElementById('btn-text');
+  const status = document.getElementById('status');
+  const resultArea = document.getElementById('result-area');
+
+  // 결과 컨텐츠 요소
+  const secIds = [
+    'jd-summary-content',
+    'condition-content',
+    'resume-content',
+    'checklist-content',
+    'pre-submit-content',
+    'next-content',
+    'email-content',
+  ];
+  const contentEls = {};
+  secIds.forEach(id => { contentEls[id] = document.getElementById(id); });
+
+  function setStatus(message, type) {
+    status.textContent = message;
+    status.className = 'status ' + type;
+  }
+
+  function clearStatus() {
+    status.textContent = '';
+    status.className = 'status';
+  }
+
+  function showResult(data) {
+    // 마크다운 표를 HTML로 간단히 변환
+    function renderMarkdown(text) {
+      if (!text) return '<p class="note">분석 결과가 없어요.</p>';
+      // 표 변환: 마크다운 표 -> HTML 표
+      let html = text;
+
+      // 표 변환 (간단한 파서)
+      const lines = html.split('\n');
+      let result = [];
+      let inTable = false;
+      let tableHtml = '';
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (line.startsWith('|') && line.includes('|')) {
+          if (!inTable) {
+            inTable = true;
+            tableHtml = '<table>\n';
+          }
+          // 헤더 구분선 (| --- | --- |) 체크
+          if (line.match(/^\|[\s\-:|]+\|$/)) {
+            tableHtml += '<thead>\n<tr>\n';
+            const cells = line.split('|').filter(c => c.trim()).map(c => c.trim());
+            cells.forEach((cell, idx) => {
+              if (idx === 0) {
+                tableHtml += `<th scope="col">${cell}</th>\n`;
+              } else {
+                tableHtml += `<th scope="col">${cell}</th>\n`;
+              }
+            });
+            tableHtml += '</tr>\n</thead>\n<tbody>\n';
+            continue;
+          }
+          // 일반 표 행
+          const cells = line.split('|').filter(c => c.trim()).map(c => c.trim());
+          if (cells.length > 0 && !line.match(/^\|[\s\-:|]+\|$/)) {
+            tableHtml += '<tr>\n';
+            cells.forEach((cell, idx) => {
+              // 첫 셀이 헤더 역할일 수 있음 (tbody th 패턴)
+              if (idx === 0 && cell.endsWith(':')) {
+                tableHtml += `<th scope="row">${cell}</th>\n`;
+              } else {
+                tableHtml += `<td>${cell}</td>\n`;
+              }
+            });
+            tableHtml += '</tr>\n';
+          }
+        } else {
+          if (inTable) {
+            tableHtml += '</tbody>\n</table>\n';
+            inTable = false;
+            result.push(tableHtml);
+            tableHtml = '';
+          }
+          // 일반 텍스트 라인 - 마크다운 일부 처리
+          let processed = line;
+          // 헤더
+          processed = processed.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+          processed = processed.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+          processed = processed.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+          // 볼드
+          processed = processed.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+          // 불릿
+          processed = processed.replace(/^- (.+)$/gm, '<li>$1</li>');
+          // 번호 목록
+          processed = processed.replace(/^(\d+)\. (.+)$/gm, '<li>$2</li>');
+          // 인라인 코드
+          processed = processed.replace(/`([^`]+)`/g, '<code>$1</code>');
+          // 여러 줄 불릿 처리 - 연속된 li를 ul로 감싸기
+          result.push(processed);
+        }
+      }
+      if (inTable) {
+        tableHtml += '</tbody>\n</table>\n';
+        result.push(tableHtml);
+      }
+
+      // li 요소들을 ul/ol로 묶기
+      let finalHtml = result.join('\n');
+      // 연속된 li를 ul로 감싸기 (단순 버전)
+      finalHtml = finalHtml.replace(/(<li>.*<\/li>\n?)+/g, (match) => {
+        return '<ul>\n' + match + '</ul>\n';
+      });
+
+      return finalHtml;
+    }
+
+    // 각 섹션 채우기
+    contentEls['jd-summary-content'].innerHTML = renderMarkdown(data.jd_summary);
+    contentEls['condition-content'].innerHTML = renderMarkdown(data.condition_judgment);
+    contentEls['resume-content'].innerHTML = renderMarkdown(data.resume_draft);
+    contentEls['checklist-content'].innerHTML = renderMarkdown(data.supplement_checklist);
+    contentEls['pre-submit-content'].innerHTML = renderMarkdown(data.pre_submit_check);
+    contentEls['next-content'].innerHTML = renderMarkdown(data.next_actions);
+    contentEls['email-content'].innerHTML = renderMarkdown(data.alert_email);
+
+    resultArea.style.display = 'block';
+    // 스크롤해서 결과로 이동
+    resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function analyze() {
+    const jd = jdText.value.trim();
+    const profile = userProfile.value.trim();
+
+    if (!jd) {
+      setStatus('공고 JD를 입력해 주세요.', 'error');
+      jdText.focus();
+      return;
+    }
+
+    clearStatus();
+    analyzeBtn.disabled = true;
+    btnText.innerHTML = '<span class="spinner"></span>분석 중...';
+    setStatus('LLM이 분석 중이에요. 잠시만 기다려 주세요.', 'loading');
+
+    try {
+      const response = await fetch('/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jd_text: jd,
+          user_profile: profile,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || `HTTP 오류: ${response.status}`);
+      }
+
+      const data = await response.json();
+      showResult(data);
+      setStatus('분석이 완료됐어요.', 'success');
+    } catch (err) {
+      setStatus('분석 중 에러가 발생했어요: ' + err.message, 'error');
+      console.error('Analysis error:', err);
+    } finally {
+      analyzeBtn.disabled = false;
+      btnText.textContent = '분석하기';
+    }
+  }
+
+  analyzeBtn.addEventListener('click', analyze);
+
+  // Ctrl/Cmd + Enter 로 분석 실행
+  jdText.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      analyze();
+    }
+  });
+  userProfile.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      analyze();
+    }
+  });
+</script>
+</body>
+</html>

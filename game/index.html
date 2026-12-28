@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>카드 짝 맞추기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f2f5fb;
+      --ink: #1f2937;
+      --muted: #5b6472;
+      --blue: #3b5bdb;
+      --blue-dark: #364fc7;
+      --green: #2b8a3e;
+      --green-bg: #e6f4ea;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .hud span {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud strong {
+      font-size: 1.05rem;
+    }
+
+    .restart {
+      margin-left: auto;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .restart:hover {
+      background: var(--blue-dark);
+    }
+
+    .restart:focus-visible {
+      outline: 3px solid #1c7ed6;
+      outline-offset: 2px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .card {
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      perspective: 700px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card:focus-visible {
+      outline: 3px solid #1c7ed6;
+      outline-offset: 3px;
+      border-radius: 14px;
+    }
+
+    .card.matched {
+      cursor: default;
+    }
+
+    .card-inner {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    .card.flipped .card-inner,
+    .card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      user-select: none;
+    }
+
+    .back {
+      background: linear-gradient(145deg, #4c6ef5, var(--blue));
+      color: rgba(255, 255, 255, 0.92);
+      font-size: clamp(1.3rem, 6vw, 1.9rem);
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 4px 10px rgba(30, 40, 80, 0.18);
+    }
+
+    .front {
+      background: #fff;
+      transform: rotateY(180deg);
+      box-shadow: 0 4px 10px rgba(30, 40, 80, 0.12);
+      font-size: clamp(1.8rem, 8vw, 2.6rem);
+      line-height: 1;
+    }
+
+    .card.matched .front {
+      background: var(--green-bg);
+      box-shadow: inset 0 0 0 2px var(--green), 0 4px 10px rgba(30, 40, 80, 0.1);
+    }
+
+    .status {
+      min-height: 1.6em;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .status.win {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    @media (max-width: 380px) {
+      .board {
+        gap: 8px;
+      }
+
+      .restart {
+        padding: 7px 12px;
+      }
+    }
+
+    @media (max-height: 520px) {
+      body {
+        padding-bottom: 8px;
+      }
+
+      .status {
+        margin-top: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card-inner {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>카드 짝 맞추기</h1>
+    <p class="subtitle">같은 그림 카드 두 장을 찾아 뒤집어 보세요.</p>
+
+    <div class="hud">
+      <span>이동 <strong id="moves">0</strong>회</span>
+      <span>남은 짝 <strong id="pairs">8</strong>개</span>
+      <button type="button" class="restart" id="restart">다시 시작</button>
+    </div>
+
+    <div class="board" id="board" aria-label="카드 판"></div>
+    <p class="status" id="status" role="status" aria-live="polite">카드를 눌러 시작해 보세요.</p>
+  </main>
+
+  <script>
+    const EMOJIS = ["🍎", "🍌", "🍇", "🍓", "🍑", "🍒", "🍍", "🥝"];
+    const FLIP_BACK_MS = 850;
+
+    const board = document.getElementById("board");
+    const movesEl = document.getElementById("moves");
+    const pairsEl = document.getElementById("pairs");
+    const statusEl = document.getElementById("status");
+    const restartBtn = document.getElementById("restart");
+
+    let firstCard = null;
+    let lock = false;
+    let moves = 0;
+    let matchedPairs = 0;
+    let deck = [];
+
+    function shuffle(items) {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      return items;
+    }
+
+    function buildDeck() {
+      const cards = [];
+      EMOJIS.forEach((emoji) => {
+        cards.push({ emoji });
+        cards.push({ emoji });
+      });
+      return shuffle(cards);
+    }
+
+    function createCard(card, index) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "card";
+      button.dataset.emoji = card.emoji;
+      button.dataset.index = String(index);
+      button.setAttribute("aria-label", `카드 ${index + 1}, 뒷면`);
+      button.innerHTML = `
+        <span class="card-inner">
+          <span class="face back" aria-hidden="true">?</span>
+          <span class="face front" aria-hidden="true">${card.emoji}</span>
+        </span>
+      `;
+      return button;
+    }
+
+    function setFaceLabel(button, flipped, matched) {
+      const number = Number(button.dataset.index) + 1;
+      let label = `카드 ${number}, `;
+      if (matched) {
+        label += "맞음";
+      } else if (flipped) {
+        label += "앞면";
+      } else {
+        label += "뒷면";
+      }
+      button.setAttribute("aria-label", label);
+    }
+
+    function startGame() {
+      deck = buildDeck();
+      board.replaceChildren();
+      firstCard = null;
+      lock = false;
+      moves = 0;
+      matchedPairs = 0;
+      movesEl.textContent = "0";
+      pairsEl.textContent = String(EMOJIS.length);
+      statusEl.textContent = "카드를 눌러 시작해 보세요.";
+      statusEl.classList.remove("win");
+
+      deck.forEach((card, index) => board.appendChild(createCard(card, index)));
+    }
+
+    function handleCardClick(button) {
+      if (lock || button.classList.contains("flipped") || button.classList.contains("matched")) {
+        return;
+      }
+
+      button.classList.add("flipped");
+      setFaceLabel(button, true, false);
+
+      if (!firstCard) {
+        firstCard = button;
+        return;
+      }
+
+      moves += 1;
+      movesEl.textContent = String(moves);
+
+      if (firstCard.dataset.emoji === button.dataset.emoji) {
+        firstCard.classList.add("matched");
+        button.classList.add("matched");
+        setFaceLabel(firstCard, true, true);
+        setFaceLabel(button, true, true);
+        matchedPairs += 1;
+        pairsEl.textContent = String(EMOJIS.length - matchedPairs);
+        firstCard = null;
+
+        if (matchedPairs === EMOJIS.length) {
+          statusEl.textContent = `축하합니다! ${moves}번 만에 모두 맞췄어요.`;
+          statusEl.classList.add("win");
+        }
+        return;
+      }
+
+      const mismatchedFirst = firstCard;
+      firstCard = null;
+      lock = true;
+
+      window.setTimeout(() => {
+        mismatchedFirst.classList.remove("flipped");
+        button.classList.remove("flipped");
+        setFaceLabel(mismatchedFirst, false, false);
+        setFaceLabel(button, false, false);
+        lock = false;
+      }, FLIP_BACK_MS);
+    }
+
+    restartBtn.addEventListener("click", startGame);
+    board.addEventListener("click", (event) => {
+      const button = event.target.closest(".card");
+      if (button) {
+        handleCardClick(button);
+      }
+    });
+
+    startGame();
+  </script>
+</body>
+</html>

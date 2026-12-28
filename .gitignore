@@ -1,0 +1,29 @@
+# 업로드 도우미와 토큰
+github-publish/
+
+# 비밀값
+.env
+jd-web/.env
+
+# 가상 환경·캐시
+.venv/
+jd-web/.venv/
+__pycache__/
+.solar-work/
+
+# 빌드 중간 산출물과 실행 파일
+build/build/
+build/dist/
+
+# 작업용 임시 폴더
+.tmp-upload/
+
+# 빈 중첩 저장소
+새 폴더/
+
+# 동영상·시스템 파일
+*.mp4
+*.mov
+.DS_Store
+# 환경변수 값 포함
+jd-web/env.txt

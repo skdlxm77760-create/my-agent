@@ -1,0 +1,25 @@
+{
+  "jobs": [
+    {
+      "id": "29a658f69fa0463e",
+      "company": "확인 필요",
+      "title": "확인 필요",
+      "salary": "확인 필요",
+      "employment_type": "확인 필요",
+      "location": "확인 필요",
+      "deadline": "확인 필요",
+      "email": "user@example.com",
+      "email_sent": false,
+      "email_sent_at": "",
+      "discord_sent": true,
+      "discord_sent_at": "2026-12-28T16:23:42",
+      "applied": false,
+      "applied_at": "",
+      "alert_email": "",
+      "maitu_date": "",
+      "judge_summary": "",
+      "created_at": "2026-12-28T16:23:42",
+      "updated_at": "2026-12-28T16:23:42"
+    }
+  ]
+}

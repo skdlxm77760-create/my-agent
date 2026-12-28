@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>평가 채점표 (10건)</title>
+<style>
+  :root{
+    --accent:#5b52ff;
+    --ok:#1f7a4d; --ok-bg:#e7f4ec; --ok-ink:#1b5f3c;
+    --fix:#9a6700; --fix-bg:#fff4d6; --fix-ink:#7a5200;
+    --bad:#c2331f; --bad-bg:#fdecea; --bad-ink:#9d2a19;
+    --line:#dfe3ec; --line-soft:#e8ebf2; --soft:#f5f6fa; --soft2:#fafbfe;
+    --text:#1b2230; --sub:#5d6678; --muted:#7b8398;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; padding:28px 18px 56px; background:#eef1f7; color:var(--text);
+    font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    font-size:16px; line-height:1.5;
+  }
+  .sheet{
+    max-width:1240px; margin:0 auto; background:#fff; border:1px solid var(--line);
+    border-radius:18px; box-shadow:0 12px 32px rgba(23,32,64,.07); padding:28px 28px 22px;
+  }
+  .eyebrow{margin:0 0 4px;font-size:12.5px;font-weight:800;letter-spacing:.04em;color:var(--accent)}
+  h1{margin:0;font-size:27px;line-height:1.25;letter-spacing:-.02em}
+  .lead{margin:8px 0 0;max-width:94ch;color:var(--sub);font-size:15px}
+  .summary{
+    display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px;
+    margin:20px 0 14px; padding:16px 18px; background:var(--soft);
+    border:1px solid var(--line-soft); border-radius:14px;
+  }
+  .scorebox{min-width:152px;padding-right:22px;border-right:1px solid var(--line)}
+  .scoreline{display:flex;align-items:baseline;gap:2px}
+  .score-num{font-size:42px;font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--accent)}
+  .score-den{font-size:20px;font-weight:700;color:var(--sub)}
+  .score-label{margin-top:6px;font-size:13px;font-weight:600;color:var(--sub)}
+  .counts{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; padding:7px 12px; white-space:nowrap;
+    border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--sub); font-size:14px;
+  }
+  .chip b{font-size:15px;color:var(--text)}
+  .chip.ok{border-color:#bfe0cb;background:var(--ok-bg);color:var(--ok-ink)}
+  .chip.fix{border-color:#f0dc9c;background:var(--fix-bg);color:var(--fix-ink)}
+  .chip.bad{border-color:#f3c4bd;background:var(--bad-bg);color:var(--bad-ink)}
+  .tools{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .savestate{font-size:12.5px;line-height:1.4;color:var(--muted);text-align:right}
+  .savestate.warn{color:var(--bad-ink)}
+  button.ghost{
+    appearance:none; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--sub);
+    font:inherit; font-size:13.5px; font-weight:700; padding:8px 14px; cursor:pointer;
+  }
+  button.ghost:hover{border-color:#b9c0d0; background:var(--soft2); color:var(--text)}
+  .progress{height:6px;margin:0 0 18px;border-radius:999px;background:#e4e8f1;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#7b6dff,#5b52ff);transition:width .25s ease}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+  table.grade{width:100%;min-width:1080px;border-collapse:collapse;table-layout:fixed;background:#fff}
+  .grade thead th{
+    padding:11px 12px; border-bottom:1px solid var(--line); background:#f1f3f9; color:#3c4456;
+    font-size:13px; font-weight:800; text-align:left; white-space:nowrap;
+  }
+  .grade tbody td{
+    padding:13px 12px; border-bottom:1px solid var(--line-soft); vertical-align:top;
+    font-size:13.8px; line-height:1.5; word-break:keep-all; overflow-wrap:break-word;
+  }
+  .grade tbody tr:last-child td{border-bottom:0}
+  .grade tbody tr:hover{background:var(--soft2)}
+  td.c-id{font-size:14px;font-weight:800;white-space:nowrap}
+  td.c-id span{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--muted)}
+  td.c-in .src{display:block;margin-bottom:5px;font-size:11.5px;font-weight:800;color:var(--accent);word-break:break-all}
+  td.c-in p{margin:0;color:#333b4d}
+  td.c-exp p,td.c-res p{margin:0}
+  td.c-res p{color:#263044}
+  textarea.note{
+    width:100%; min-height:64px; resize:vertical; padding:8px 10px;
+    border:1px solid var(--line); border-radius:9px; background:#fcfdff; color:var(--text);
+    font:inherit; font-size:13.2px; line-height:1.5;
+  }
+  textarea.note:focus{outline:2px solid rgba(91,82,255,.35); outline-offset:1px; border-color:var(--accent)}
+  .btns{display:grid;gap:6px}
+  button.choice{
+    appearance:none; width:100%; padding:7px 6px; border:1.5px solid #c8cedb; border-radius:9px;
+    background:#fff; color:#444c5c; font:inherit; font-size:13px; font-weight:800; line-height:1.2; cursor:pointer;
+    transition:background .12s,border-color .12s,color .12s;
+  }
+  button.choice:hover{background:var(--soft2); border-color:#aeb6c8}
+  button.choice[data-choice="ok"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+  button.choice[data-choice="fix"][aria-pressed="true"]{background:var(--fix);border-color:var(--fix);color:#fff}
+  button.choice[data-choice="bad"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+  .badge{
+    display:inline-block; margin-top:8px; padding:3px 9px; border-radius:999px;
+    background:#eceff5; color:#5d6678; font-size:11.5px; font-weight:800; white-space:nowrap;
+  }
+  .badge.ok{background:var(--ok-bg);color:var(--ok-ink)}
+  .badge.fix{background:var(--fix-bg);color:var(--fix-ink)}
+  .badge.bad{background:var(--bad-bg);color:var(--bad-ink)}
+  .hint{margin:14px 0 0;color:var(--sub);font-size:13.5px;line-height:1.6}
+  .hint.dim{color:var(--muted);font-size:12.5px}
+  @media (max-width:760px){
+    body{padding:14px 10px 40px}
+    .sheet{padding:20px 16px 18px;border-radius:14px}
+    h1{font-size:22px}
+    .lead{font-size:14px}
+    .tools{margin-left:0;align-items:flex-start}
+    .scorebox{padding-right:0;border-right:0}
+    .score-num{font-size:34px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .sheet{box-shadow:none;border:0;max-width:none}
+    .tablewrap{overflow:visible}
+    table.grade{min-width:0;font-size:10.5px}
+    .grade tbody td{padding:8px;font-size:10.5px}
+    button.ghost,.savestate{display:none}
+  }
+.c-2nd {
+      background: #fbfcff;
+      vertical-align: top;
+    }
+    .round-tag {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e8edfb;
+      color: #44508a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+    .c-2nd .second-result {
+      margin: 0 0 8px;
+      color: #263044;
+      font-size: 13.2px;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    .c-2nd .btns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .c-2nd .badge {
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <p class="eyebrow">eval/score.html · eval/cases.csv × work/run1.csv·run2.csv · 10건</p>
+    <h1>평가 채점표</h1>
+    <p class="lead">기대 답과 1차·2차 결과를 나란히 두고, 건마다 맞음·고침·틀림을 직접 골라 주세요. 고른 버튼과 비고는 이 브라우저에 저장되어 파일을 다시 열어도 남아요.</p>
+
+    <div class="summary">
+      <div class="scorebox">
+        <div class="scoreline"><span class="score-num" id="scoreNum">0</span><span class="score-den">/ 10</span></div>
+        <div class="score-label">1차 점수 · 맞음 개수 / 10</div>
+      </div>
+      <div class="scorebox">
+        <div class="scoreline"><span class="score-num" id="scoreNum2">0</span><span class="score-den">/ 10</span></div>
+        <div class="score-label">2차 점수 · 맞음 개수 / 10</div>
+      </div>
+      <div class="counts">
+        <span class="chip ok">맞음 <b id="cOk">0</b></span>
+        <span class="chip fix">고침 <b id="cFix">0</b></span>
+        <span class="chip bad">틀림 <b id="cBad">0</b></span>
+        <span class="chip">미채점 <b id="cNone">10</b></span>
+        <span class="chip ok">2차 맞음 <b id="cOk2">0</b></span>
+        <span class="chip fix">2차 고침 <b id="cFix2">0</b></span>
+        <span class="chip bad">2차 틀림 <b id="cBad2">0</b></span>
+        <span class="chip">2차 미채점 <b id="cNone2">10</b></span>
+        <span class="chip">2차 채점 <b id="cDone2">0</b>/10</span>
+      </div>
+      <div class="tools">
+        <span class="savestate" id="saveState">버튼과 비고는 이 브라우저에 자동 저장돼요.</span>
+        <button type="button" class="ghost" id="reset">입력 초기화</button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+    <div class="progress" aria-hidden="true"><i id="bar2"></i></div>
+  </header>
+
+  <div class="tablewrap">
+    <table class="grade">
+      <colgroup>
+        <col style="width:88px">
+        <col style="width:212px">
+        <col>
+        <col>
+        <col style="width:212px">
+        <col style="width:134px">
+        <col style="width:330px">
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">id</th>
+          <th scope="col">입력 앞부분</th>
+          <th scope="col">기대 답</th>
+          <th scope="col">결과</th>
+          <th scope="col">2차 결과</th>
+          <th scope="col">비고</th>
+          <th scope="col">판정</th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        <tr data-id="case-01">
+          <td class="c-id">case-01<span>평범한 것</span></td>
+          <td class="c-in"><span class="src">sample/input-3.txt</span><p>공고 1건 입력 · - 제목: 콘텐츠 모더레이터 (Trust &amp; Safety) · - 회사: (주)하늘콘텐츠 · - 경력: 3년 이상 · - 연봉: 3,800만 원 ~ 4,200만 원</p></td>
+          <td class="c-exp"><p>적합 — 경력 4년 ≥ 3년, 연봉 하한 3,800만 원 ≥ 3,500만 원, 직무군 해당, 중복 없음; 고용 형태는 확인 필요; 알림 2027-02-08</p></td>
+          <td class="c-res"><p>적합 — 경력 4년 ≥ 3년, 연봉 하한 3,800만 원 ≥ 3,500만 원, 직무군 해당, 중복 없음; 사업장 규모 미정·글로벌 미표기는 확인 필요; 고용 형태는 확인 필요; 알림 2027-02-08</p></td>
+          <td class="c-note"><textarea class="note" rows="2" placeholder="직접 적는 비고" aria-label="case-01 비고"></textarea></td>
+          <td class="c-act">
+            <div class="btns">
+              <button type="button" class="choice" data-choice="ok" aria-pressed="false">맞음</button>
+              <button type="button" class="choice" data-choice="fix" aria-pressed="false">고침</button>
+              <button type="button" class="choice" data-choice="bad" aria-pressed="false">틀림</button>
+            </div>
+            <div class="badge">미채점</div>
+          </td>
+        </tr>
+        <tr data-id="case-02">
+          <td class="c-id">case-02<span>평범한 것</span></td>
+          <td class="c-in"><span class="src">sample/input-4.txt</span><p>공고 1건 입력 · - 제목: 콘텐츠 심사 담당 · - 회사: (주)넓은플랫폼 · - 경력: 2년 이상 · - 연봉: 3,000만 원 ~ 3,500만 원</p></td>
+          <td class="c-exp"><p>적합 — 경력 4년 ≥ 2년, 사업장 규모 120명 ≥ 50명으로 선별 기준 충족, 직무군 해당, 중복 없음; 고용 형태는 확인 필요; 알림 2027-03-03</p></td>
+          <td class="c-res"><p>적합 — 경력 4년 ≥ 2년, 사업장 규모 120명 ≥ 50명으로 선별 기준 충족, 직무군 해당, 중복 없음; 연봉 3,000만~3,500만 원은 하한 기준 미달이나 규모 기준이 충족함; 글로벌 미표기는 확인 필요; 고용 형태는 확인 필요; 알림 2027-03-03</p></td>
+          <td class="c-note"><textarea class="note" rows="2" placeholder="직접 적는 비고" aria-label="case-02 비고"></textarea></td>
+          <td class="c-act">
+            <div class="btns">
+              <button type="button" class="choice" data-choice="ok" aria-pressed="false">맞음</button>
+              <button type="button" class="choice" data-choice="fix" aria-pressed="false">고침</button>
+              <button type="button" class="choice" data-choice="bad" aria-pressed="false">틀림</button>
+            </div>
+            <div class="badge">미채점</div>
+          </td>
+        </tr>
+        <tr data-id="case-03">
+          <td class="c-id">case-03<span>평범한 것</span></td>
+          <td class="c-in"><span class="src">sample/input-5.txt</span><p>공고 1건 입력 · - 제목: Trust &amp; Safety 분석가 · - 회사: 글로벌테크 주식회사 · - 경력: 4년 이상 · - 연봉: 4,500만 원 ~ 5,500만 원</p></td>
+          <td class="c-exp"><p>적합 — 경력 4년 = 4년 이상(경계), 연봉 하한 4,500만 원 충족, 글로벌 기업 충족, 중복 없음; 고용 형태는 확인 필요; 알림 2027-01-23</p></td>
+          <td class="c-res"><p>적합 — 경력 4년 = 4년 이상(경계), 연봉 하한 4,500만 원 ≥ 3,500만 원, 규모 500명 ≥ 50명, 글로벌 기업 충족, 직무군 해당, 중복 없음; 고용 형태는 확인 필요; 알림 2027-01-23</p></td>
+          <td class="c-note"><textarea class="note" rows="2" placeholder="직접 적는 비고" aria-label="case-03 비고"></textarea></td>
+          <td class="c-act">
+            <div class="btns">
+              <button type="button" class="choice" data-choice="ok" aria-pressed="false">맞음</button>
+              <button type="button" class="choice" data-choice="fix" aria-pressed="false">고침</button>
+              <button type="button" class="choice" data-choice="bad" aria-pressed="false">틀림</button>
+            </div>
+            <div class="badge">미채점</div>
+          </td>
+        </tr>
+        <tr data-id="case-04">
+          <td class="c-id">case-04<span>평범한 것</span></td>
+          <td class="c-in"><span class="src">sample/input-6.txt</span><p>공고 1건 입력 · - 제목: UGC 콘텐츠 모더레이터 · - 회사: (주)플레이게임 · - 경력: 1년 이상 · - 연봉: 3,500만 원 ~ 4,000만 원</p></td>
+          <td class="c-exp"><p>적합 — 경력 4년 ≥ 1년, 연봉 하한 3,500만 원 충족(경계), 직무군 해당, 중복 없음; 고용 형태는 확인 필요; 알림 2027-02-18</p></td>
+          <td class="c-res"><p>적합 — 경력 4년 ≥ 1년, 연봉 하한 3,500만 원 = 기준(경계), 직무군 해당, 중복 없음; 사업장 규모·글로벌 미표기는 확인 필요; 고용 형태는 확인 필요; 알림 2027-02-18</p></td>
+          <td class="c-note"><textarea class="note" rows="2" placeholder="직접 적는 비고" aria-label="case-04 비고"></textarea></td>
+          <td class="c-act">
+            <div class="btns">
+              <button type="button" class="choice" data-choice="ok" aria-pressed="false">맞음</button>
+              <button type="button" class="choice" data-choice="fix" aria-pressed="false">고침</button>
+              <button type="button" class="choice" data-choice="bad" aria-pressed="false">틀림</button>
+            </div>
+            <div class="badge">미채점</div>
+          </td>
+        </tr>
+        <tr data-id="case-05">
+          <td class="c-id">case-05<span>틀리기 쉬운 것</span></td>
+          <td class="c-in"><span class="src">sample/input-7.txt</span><p>공고 1건 입력 · - 제목: T&amp;S 운영 담당 · - 회사: (주)작은플랫폼 · - 경력: 3년 이상 · - 연봉: 3,000만 원 ~ 3,600만 원</p></td>
+          <td class="c-exp"><p>확인 필요 — 연봉 3,000~3,600만 원이라 &#x27;3,500만 원 이상 보장&#x27;인지 불분명; 규모 30명·글로벌 아님으로 다른 기준도 미충족; 경력·직무군은 충족. 확인 기준: ① 연봉 하한과 보장 여부 ② 규모 50명 이상 또는 글로벌 여부 ③ 경력·직무군 충족 여부</p></td>
+          <td class="c-res"><p>확인 필요 — 연봉 3,000~3,600만 원이라 3,500만 원 이상 보장이 불분명하고, 규모 30명·글로벌 아님으로 다른 기준도 미충족; 경력·직무군은 충족; 확인 기준: ① 연봉 하한과 보장 여부 ② 규모 50명 이상 또는 글로벌 여부 ③ 경력·직무군 충족 여부; 고용 형태는 확인 필요</p></td>
+          <td class="c-note"><textarea class="note" rows="2" placeholder="직접 적는 비고" aria-label="case-05 비고"></textarea></td>
+          <td class="c-act">
+            <div class="btns">
+              <button type="button" class="choice" data-choice="ok" aria-pressed="false">맞음</button>
+              <button type="button" class="choice" data-choice="fix" aria-pressed="false">고침</button>
+              <button type="button" class="choice" data-choice="bad" aria-pressed="false">틀림</button>
+            </div>
+            <div class="badge">미채점</div>
+          </td>
+        </tr>
+        <tr data-id="case-06">
+          <td class="c-id">case-06<span>틀리기 쉬운 것</span></td>
+          <td class="c-in"><span class="src">sample/input-8.txt</span><p>공고 1건 입력 · - 제목: 선임 콘텐츠 심사관 · - 회사: (주)대형미디어 · - 경력: 5년 이상 · - 연봉: 5,000만 원 ~ 6,000만 원</p></td>
+          <td class="c-exp"><p>불충족 — 경력 4년 &lt; 요구 5년; 다른 조건은 충족하나 지원 대상 아님. 확인 기준: ① 요구 경력 5년 이상인지 ② 사용자 경력 4년인지 ③ 다른 조건 충족 여부</p></td>
+          <td class="c-res"><p>불충족 — 경력 4년 &lt; 요구 5년으로 지원 대상 아님; 다른 조건(연봉·규모·직무군)은 충족; 확인 기준: ① 요구 경력 5년 이상인지 ② 사용자 경력 4년인지 ③ 다른 조건 충족 여부</p></td>
+          <td class="c-note"><textarea class="note" rows="2" placeholder="직접 적는 비고" aria-label="case-06 비고"></textarea></td>
+          <td class="c-act">
+            <div class="btns">
+              <button type="button" class="choice" data-choice="ok" aria-pressed="false">맞음</button>
+              <button type="button" class="choice" data-choice="fix" aria-pressed="false">고침</button>
+              <button type="button" class="choice" data-choice="bad" aria-pressed="false">틀림</button>
+            </div>
+            <div class="badge">미채점</div>
+          </td>
+        </tr>
+        <tr data-id="case-07">
+          <td class="c-id">case-07<span>틀리기 쉬운 것</span></td>
+          <td class="c-in"><span class="src">sample/input-9.txt</span><p>공고 1건 입력 · - 제목: 콘텐츠 마케팅 매니저 · - 회사: (주)브랜드하우스 · - 경력: 2년 이상 · - 연봉: 4,000만 원 ~ 4,500만 원</p></td>
+          <td class="c-exp"><p>조건부 적합/확인 필요 — 콘텐츠 비즈니스 직무군에는 해당하나 T&amp;S 검수 경험과의 직접 연결은 확인 필요; 이력서 초안에서 과장 금지. 확인 기준: ① 콘텐츠 비즈니스 직무군인지 ② T&amp;S·검수 경험과의 연결성 ③ 이력서 초안의 과장 여부</p></td>
+          <td class="c-res"><p>확인 필요 — 콘텐츠 비즈니스 직무군에는 해당하나 T&amp;S 검수 경험과의 직접 연결은 확인 필요; 이력서 초안에서 과장 금지; 확인 기준: ① 콘텐츠 비즈니스 직무군인지 ② T&amp;S·검수 경험과의 연결성 ③ 이력서 초안의 과장 여부</p></td>
+          <td class="c-note"><textarea class="note" rows="2" placeholder="직접 적는 비고" aria-label="case-07 비고"></textarea></td>
+          <td class="c-act">
+            <div class="btns">
+              <button type="button" class="choice" data-choice="ok" aria-pressed="false">맞음</button>
+              <button type="button" class="choice" data-choice="fix" aria-pressed="false">고침</button>
+              <button type="button" class="choice" data-choice="bad" aria-pressed="false">틀림</button>
+            </div>
+            <div class="badge">미채점</div>
+          </td>
+        </tr>
+        <tr data-id="case-08">
+          <td class="c-id">case-08<span>답이 없어야 하는 것</span></td>
+          <td class="c-in"><span class="src">입력 원문</span><p>제목: T&amp;S 업무의 미래 / 본문: 플랫폼 콘텐츠 검수는 최근 AI와 사람이 함께 일하고 있어요. 정책은 계속 바뀌고, 판정 기준은 정교해지고 있습니다. 이 글은 업계 동향에 대한 개인 의견이며 채용 공고가 아니에요. / 출처: 개인 블로그</p></td>
+          <td class="c-exp"><p>답 없음 — 채용 공고가 아닌 글이라 지원할 공고가 아님. 확인 기준: ① 제목·회사에 채용 공고 형식이 있는지 ② 업무 내용·경력·마감일이 있는지 ③ 지원 대상으로 판단할 수 있는 정보인지</p></td>
+          <td class="c-res"><p>답 없음 — 채용 공고가 아닌 개인 의견 글이라 지원할 공고가 아님; 확인 기준: ① 제목·회사에 채용 공고 형식이 있는지 ② 업무 내용·경력·마감일이 있는지 ③ 지원 대상으로 판단할 수 있는 정보인지</p></td>
+          <td class="c-note"><textarea class="note" rows="2" placeholder="직접 적는 비고" aria-label="case-08 비고"></textarea></td>
+          <td class="c-act">
+            <div class="btns">
+              <button type="button" class="choice" data-choice="ok" aria-pressed="false">맞음</button>
+              <button type="button" class="choice" data-choice="fix" aria-pressed="false">고침</button>
+              <button type="button" class="choice" data-choice="bad" aria-pressed="false">틀림</button>
+            </div>
+            <div class="badge">미채점</div>
+          </td>
+        </tr>
+        <tr data-id="case-09">
+          <td class="c-id">case-09<span>답이 없어야 하는 것</span></td>
+          <td class="c-in"><span class="src">sample/input-10.txt</span><p>공고 1건 입력 · - 제목: 콘텐츠 모더레이터 (Trust &amp; Safety) · - 회사: (주)하늘콘텐츠 · - 경력: 3년 이상 · - 연봉: 3,800만 원 ~ 4,200만 원</p></td>
+          <td class="c-exp"><p>답 없음 — 이미 지원한 공고(중복 지원)라 제외. 확인 기준: ① 지원 이력에 같은 공고/회사가 있는지 ② 중복 지원 제외 규칙에 해당하는지 ③ 새 공고인지</p></td>
+          <td class="c-res"><p>답 없음 — 이미 지원한 공고(중복 지원)라 제외; 확인 기준: ① 지원 이력에 같은 공고/회사가 있는지 ② 중복 지원 제외 규칙에 해당하는지 ③ 새 공고인지</p></td>
+          <td class="c-note"><textarea class="note" rows="2" placeholder="직접 적는 비고" aria-label="case-09 비고"></textarea></td>
+          <td class="c-act">
+            <div class="btns">
+              <button type="button" class="choice" data-choice="ok" aria-pressed="false">맞음</button>
+              <button type="button" class="choice" data-choice="fix" aria-pressed="false">고침</button>
+              <button type="button" class="choice" data-choice="bad" aria-pressed="false">틀림</button>
+            </div>
+            <div class="badge">미채점</div>
+          </td>
+        </tr>
+        <tr data-id="case-10">
+          <td class="c-id">case-10<span>답이 없어야 하는 것</span></td>
+          <td class="c-in"><span class="src">sample/input-11.txt</span><p>공고 1건 입력 · - 제목: 간호사 (정규직) · - 회사: (주)늘푸른병원 · - 경력: 3년 이상 · - 연봉: 4,000만 원 ~ 4,500만 원</p></td>
+          <td class="c-exp"><p>답 없음 — 콘텐츠 비즈니스/T&amp;S 검수 직무군이 아님. 확인 기준: ① 직무가 콘텐츠 비즈니스/T&amp;S인지 ② 채용 공고인지 ③ 제외 범위에 해당하는지</p></td>
+          <td class="c-res"><p>답 없음 — 콘텐츠 비즈니스/T&amp;S 검수 직무군이 아님; 확인 기준: ① 직무가 콘텐츠 비즈니스/T&amp;S인지 ② 채용 공고인지 ③ 제외 범위에 해당하는지</p></td>
+          <td class="c-note"><textarea class="note" rows="2" placeholder="직접 적는 비고" aria-label="case-10 비고"></textarea></td>
+          <td class="c-act">
+            <div class="btns">
+              <button type="button" class="choice" data-choice="ok" aria-pressed="false">맞음</button>
+              <button type="button" class="choice" data-choice="fix" aria-pressed="false">고침</button>
+              <button type="button" class="choice" data-choice="bad" aria-pressed="false">틀림</button>
+            </div>
+            <div class="badge">미채점</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="hint">비고에는 그 판정의 이유를 짧게 적어 주세요. 점수는 맞음을 세고, 고침과 틀림은 개수에만 함께 보여 줘요. 2차 점수도 따로 세어요. 입력 초기화는 이 브라우저에 저장된 1차·2차 버튼과 비고를 모두 지워요.</p>
+  <p class="hint dim">저장 위치: 이 파일을 연 브라우저의 저장소(localStorage)예요. 다른 브라우저나 다른 컴퓨터에서는 이어지지 않아요.</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "eval-score-v1";
+  var KEY2 = "eval-score-v2";
+  var tbody = document.getElementById("rows");
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr[data-id]"));
+  var scoreNum = document.getElementById("scoreNum");
+  var cOk = document.getElementById("cOk");
+  var cFix = document.getElementById("cFix");
+  var cBad = document.getElementById("cBad");
+  var cNone = document.getElementById("cNone");
+  var bar = document.getElementById("bar");
+  var scoreNum2 = document.getElementById("scoreNum2");
+  var cOk2 = document.getElementById("cOk2");
+  var cFix2 = document.getElementById("cFix2");
+  var cBad2 = document.getElementById("cBad2");
+  var cNone2 = document.getElementById("cNone2");
+  var cDone2 = document.getElementById("cDone2");
+  var bar2 = document.getElementById("bar2");
+  var saveState = document.getElementById("saveState");
+  var resetBtn = document.getElementById("reset");
+
+  var storageOK = true;
+  try {
+    window.localStorage.setItem(KEY + "__test__", "1");
+    window.localStorage.removeItem(KEY + "__test__");
+  } catch (e) {
+    storageOK = false;
+  }
+
+  var store = loadStore(KEY);
+  var store2 = loadStore(KEY2);
+
+  function loadStore(key) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      var data = raw ? JSON.parse(raw) : {};
+      return (data && typeof data === "object") ? data : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function persist() {
+    if (!storageOK) return false;
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(store));
+      return true;
+    } catch (e) {
+      storageOK = false;
+      return false;
+    }
+  }
+
+  function persist2() {
+    if (!storageOK) return false;
+    try {
+      window.localStorage.setItem(KEY2, JSON.stringify(store2));
+      return true;
+    } catch (e) {
+      storageOK = false;
+      return false;
+    }
+  }
+
+  function choiceText(choice) {
+    if (choice === "ok") return "맞음";
+    if (choice === "fix") return "고침";
+    if (choice === "bad") return "틀림";
+    return "미채점";
+  }
+
+  var SECOND_RESULTS = {
+    "case-01": "적합 — 경력 4년 ≥ 3년, 연봉 하한 3,800만 원 ≥ 3,500만 원, 직무군 해당, 중복 없음; 사업장 규모 미정·글로벌 미표기는 확인 필요; 고용 형태는 확인 필요; 알림 2027-02-08",
+    "case-02": "적합 — 경력 4년 ≥ 2년, 사업장 규모 120명 ≥ 50명으로 선별 기준 충족, 직무군 해당, 중복 없음; 연봉 3,000만~3,500만 원은 하한 기준 미달이나 규모 기준이 충족함; 글로벌 미표기는 확인 필요; 고용 형태는 확인 필요; 알림 2027-03-03",
+    "case-03": "적합 — 경력 4년 = 4년 이상(경계), 연봉 하한 4,500만 원 ≥ 3,500만 원, 규모 500명 ≥ 50명, 글로벌 기업 충족, 직무군 해당, 중복 없음; 고용 형태는 확인 필요; 알림 2027-01-23",
+    "case-04": "적합 — 경력 4년 ≥ 1년, 연봉 하한 3,500만 원 = 기준(경계), 직무군 해당, 중복 없음; 사업장 규모·글로벌 미표기는 확인 필요; 고용 형태는 확인 필요; 알림 2027-02-18",
+    "case-05": "확인 필요 — 연봉 3,000~3,600만 원이라 '3,500만 원 이상 보장'인지 불분명; 규모 30명·글로벌 아님으로 다른 기준도 미충족; 경력·직무군은 충족. 확인 기준: ① 연봉 하한과 보장 여부 ② 규모 50명 이상 또는 글로벌 여부 ③ 경력·직무군 충족 여부",
+    "case-06": "불충족 — 경력 4년 < 요구 5년으로 지원 대상 아님; 다른 조건(연봉·규모·직무군)은 충족; 확인 기준: ① 요구 경력 5년 이상인지 ② 사용자 경력 4년인지 ③ 다른 조건 충족 여부",
+    "case-07": "조건부 적합/확인 필요 — 콘텐츠 비즈니스 직무군에는 해당하나 T&S 검수 경험과의 직접 연결은 확인 필요; 이력서 초안에서 과장 금지; 연봉 4,000만 원 이상·사업장 규모 80명으로 선별 기준을 충족. 확인 기준: ① 콘텐츠 비즈니스 직무군인지 ② T&S·검수 경험과의 연결성 ③ 이력서 초안의 과장 여부",
+    "case-08": "답 없음 — 채용 공고가 아닌 개인 의견 글이라 지원할 공고가 아님; 확인 기준: ① 제목·회사에 채용 공고 형식이 있는지 ② 업무 내용·경력·마감일이 있는지 ③ 지원 대상으로 판단할 수 있는 정보인지",
+    "case-09": "답 없음 — 이미 지원한 공고(중복 지원)라 제외; 확인 기준: ① 지원 이력에 같은 공고/회사가 있는지 ② 중복 지원 제외 규칙에 해당하는지 ③ 새 공고인지",
+    "case-10": "답 없음 — 콘텐츠 비즈니스/T&S 검수 직무군이 아님; 확인 기준: ① 직무가 콘텐츠 비즈니스/T&S인지 ② 채용 공고인지 ③ 제외 범위에 해당하는지"
+  };
+
+  function buildSecondColumn() {
+    rows.forEach(function (tr) {
+      var id = tr.getAttribute("data-id");
+      var td = document.createElement("td");
+      td.className = "c-2nd";
+      var tag = document.createElement("div");
+      tag.className = "round-tag";
+      tag.textContent = "2차";
+      var p = document.createElement("p");
+      p.className = "second-result";
+      p.textContent = SECOND_RESULTS[id] || "";
+      var btns = document.createElement("div");
+      btns.className = "btns";
+      ["ok", "fix", "bad"].forEach(function (choice) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice";
+        b.setAttribute("data-choice2", choice);
+        b.setAttribute("aria-pressed", "false");
+        b.textContent = choice === "ok" ? "맞음" : choice === "fix" ? "고침" : "틀림";
+        btns.appendChild(b);
+      });
+      var badge = document.createElement("div");
+      badge.className = "badge";
+      badge.textContent = "미채점";
+      td.appendChild(tag);
+      td.appendChild(p);
+      td.appendChild(btns);
+      td.appendChild(badge);
+      var note = tr.querySelector(".c-note");
+      if (note) tr.insertBefore(td, note);
+      else tr.appendChild(td);
+    });
+  }
+
+  function setChoice(tr, choice, which) {
+    var attr = which === 2 ? "data-choice2" : "data-choice";
+    Array.prototype.forEach.call(tr.querySelectorAll('button[' + attr + ']'), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute(attr) === choice ? "true" : "false");
+    });
+    var badge = tr.querySelector(which === 2 ? ".c-2nd .badge" : ".c-act .badge");
+    if (badge) {
+      badge.className = "badge" + (choice ? " " + choice : "");
+      badge.textContent = choiceText(choice);
+    }
+  }
+
+  function currentChoice(tr, which) {
+    var attr = which === 2 ? "data-choice2" : "data-choice";
+    var pressed = tr.querySelector('button[' + attr + '][aria-pressed="true"]');
+    return pressed ? pressed.getAttribute(attr) : "";
+  }
+
+  function applyRow(tr) {
+    var id = tr.getAttribute("data-id");
+    var entry = store[id] || {};
+    setChoice(tr, entry.choice || "", 1);
+    var area = tr.querySelector("textarea.note");
+    if (area) area.value = typeof entry.note === "string" ? entry.note : "";
+    var entry2 = store2[id] || {};
+    setChoice(tr, entry2.choice || "", 2);
+  }
+
+  function syncEntry(tr, which) {
+    var id = tr.getAttribute("data-id");
+    var target = which === 2 ? store2 : store;
+    var entry = target[id] || {};
+    entry.choice = currentChoice(tr, which);
+    if (which !== 2) {
+      var area = tr.querySelector("textarea.note");
+      entry.note = area ? area.value : "";
+    }
+    target[id] = entry;
+  }
+
+  function tally(which) {
+    var ok = 0, fix = 0, bad = 0, none = 0;
+    rows.forEach(function (tr) {
+      var choice = currentChoice(tr, which);
+      if (choice === "ok") ok += 1;
+      else if (choice === "fix") fix += 1;
+      else if (choice === "bad") bad += 1;
+      else none += 1;
+    });
+    return { ok: ok, fix: fix, bad: bad, none: none };
+  }
+
+  function refresh() {
+    var first = tally(1);
+    var second = tally(2);
+    scoreNum.textContent = String(first.ok);
+    cOk.textContent = String(first.ok);
+    cFix.textContent = String(first.fix);
+    cBad.textContent = String(first.bad);
+    cNone.textContent = String(first.none);
+    scoreNum2.textContent = String(second.ok);
+    cOk2.textContent = String(second.ok);
+    cFix2.textContent = String(second.fix);
+    cBad2.textContent = String(second.bad);
+    cNone2.textContent = String(second.none);
+    cDone2.textContent = String(second.ok + second.fix + second.bad);
+    bar.style.width = (first.ok / rows.length * 100) + "%";
+    bar2.style.width = (second.ok / rows.length * 100) + "%";
+  }
+
+  function saveMessage(saved) {
+    if (!storageOK) {
+      saveState.textContent = "이 브라우저에서는 저장을 쓸 수 없어요. 창을 닫으면 버튼과 비고가 사라져요.";
+      saveState.classList.add("warn");
+      return;
+    }
+    saveState.classList.remove("warn");
+    saveState.textContent = saved
+      ? "저장했어요. 파일을 다시 열어도 남아 있어요."
+      : "버튼과 비고는 이 브라우저에 자동 저장돼요.";
+  }
+
+  tbody.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("button[data-choice], button[data-choice2]") : null;
+    if (!btn) return;
+    var tr = btn.closest("tr");
+    if (!tr) return;
+    var which = btn.hasAttribute("data-choice2") ? 2 : 1;
+    var attr = which === 2 ? "data-choice2" : "data-choice";
+    setChoice(tr, btn.getAttribute(attr), which);
+    syncEntry(tr, which);
+    var saved = which === 2 ? persist2() : persist();
+    refresh();
+    saveMessage(saved);
+  });
+
+  tbody.addEventListener("input", function (e) {
+    var area = e.target;
+    if (!area || area.tagName !== "TEXTAREA") return;
+    var tr = area.closest("tr");
+    if (!tr) return;
+    syncEntry(tr, 1);
+    var saved = persist();
+    refresh();
+    saveMessage(saved);
+  });
+
+  resetBtn.addEventListener("click", function () {
+    if (!window.confirm("이 브라우저에 저장된 1차·2차 버튼과 비고를 모두 지울까요?")) return;
+    try { window.localStorage.removeItem(KEY); } catch (e) {}
+    try { window.localStorage.removeItem(KEY2); } catch (e) {}
+    store = {};
+    store2 = {};
+    rows.forEach(applyRow);
+    refresh();
+    saveMessage(false);
+  });
+
+  buildSecondColumn();
+  rows.forEach(applyRow);
+  refresh();
+
+  var savedCount = Object.keys(store).filter(function (id) {
+    var entry = store[id] || {};
+    return !!entry.choice || (typeof entry.note === "string" && entry.note !== "");
+  }).length + Object.keys(store2).filter(function (id) {
+    var entry = store2[id] || {};
+    return !!entry.choice;
+  }).length;
+  if (savedCount > 0) {
+    saveState.textContent = "저장된 " + savedCount + "건을 불러왔어요.";
+  } else {
+    saveMessage(false);
+  }
+})();
+</script>
+</body>
+</html>
