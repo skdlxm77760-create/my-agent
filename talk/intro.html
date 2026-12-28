@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>발표 첫 부분: 과제 소개</title>
+  <style>
+    :root {
+      --ink: #1b2230;
+      --muted: #5b6770;
+      --line: #d8dde2;
+      --soft: #f3f5f7;
+      --accent: #175e8c;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #ffffff;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 24px;
+      line-height: 1.5;
+      word-break: keep-all;
+      line-break: strict;
+    }
+    main {
+      min-height: 100svh;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 32px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding-bottom: 16px;
+      border-bottom: 4px solid var(--accent);
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 24px;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 38px;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .lead {
+      margin: 0;
+      max-width: 1100px;
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.5;
+    }
+    .roadmap {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 16px 0 14px;
+    }
+    .card {
+      min-width: 0;
+      padding: 16px 18px 14px;
+      border: 1px solid var(--line);
+      border-top: 6px solid var(--accent);
+      border-radius: 8px;
+      background: #fbfcfe;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-title {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .name {
+      margin: 0 0 6px;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .card p {
+      margin: 0 0 10px;
+      font-size: 24px;
+      line-height: 1.5;
+    }
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+    .stat-head {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 24px;
+    }
+    .stat-row {
+      margin: 0 0 8px;
+      padding: 0 0 8px;
+      border-top: 1px solid var(--line);
+    }
+    .stat-row:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-top: 0;
+    }
+    .stat-label {
+      margin: 0 0 2px;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .stat-values {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.4;
+    }
+    .note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.45;
+    }
+    footer {
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.45;
+    }
+    @media (max-width: 1100px) {
+      .card { padding: 14px 16px 12px; }
+      .roadmap { gap: 14px; }
+      .stat-row { margin-bottom: 8px; padding-bottom: 8px; }
+    }
+    @media (max-height: 700px) {
+      main { padding-top: 16px; }
+      header { padding-bottom: 12px; }
+      .roadmap { margin: 12px 0 12px; gap: 14px; }
+      .card { padding: 14px 16px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">발표 첫 부분 · 과제 소개</p>
+      <h1>공고 1건 지원 준비</h1>
+      <p class="lead">공고를 직접 찾던 부담을 줄이고, 맞춤 이력서와 검토 알림까지 준비해요.</p>
+    </header>
+
+    <section class="roadmap" aria-label="사용자, 불편한 점, 바뀌는 숫자">
+      <article class="card" aria-labelledby="who">
+        <p class="card-title" id="who">누가 쓰나요</p>
+        <p class="name">최대한</p>
+        <p>콘텐츠 비즈니스·T&amp;S 검수 직무군을 찾는 구직자예요.</p>
+        <p>bytedance ltd에서 4년 일했고, SQLD·GA4를 보유했어요.</p>
+        <p>고용 정보 사이트에서 공고를 직접 찾아 왔고, 최종 제출은 본인이 해요.</p>
+      </article>
+
+      <article class="card" aria-labelledby="pain">
+        <p class="card-title" id="pain">지금 불편한 점</p>
+        <p>공고를 직접 검색·선별하는 데 하루 2시간을 써요.</p>
+        <p>JD를 읽고 맞춤형 이력서를 만들며, 검토·제출도 직접 해요.</p>
+        <p>자동 제출은 하지 않고, 사용자가 확인 후 제출해요.</p>
+      </article>
+
+      <article class="card" aria-labelledby="numbers">
+        <p class="card-title" id="numbers">바뀌는 숫자</p>
+        <p class="stat-head">지표 · 지금 → 목표</p>
+        <div class="stat-row">
+          <p class="stat-label">직접 지원 건수</p>
+          <p class="stat-values">0 → 5건 이상</p>
+        </div>
+        <div class="stat-row">
+          <p class="stat-label">면접 연락 수</p>
+          <p class="stat-values">아직 → 3회</p>
+        </div>
+        <div class="stat-row">
+          <p class="stat-label">이력서 작성·알림</p>
+          <p class="stat-values">아직 → 2일 전 완료</p>
+        </div>
+        <p class="note">숫자는 topic.html 성공 기준에서 가져왔어요.</p>
+      </article>
+    </section>
+
+    <footer>
+      <p>출처: topic.html. topic.html에 없는 숫자는 ‘아직’으로 두었어요.</p>
+    </footer>
+  </main>
+</body>
+</html>

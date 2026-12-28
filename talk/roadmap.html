@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>발표 마지막 로드맵</title>
+  <style>
+    :root {
+      --ink: #1b2230;
+      --muted: #5b6770;
+      --line: #d8dde2;
+      --soft: #f3f5f7;
+      --accent: #175e8c;
+      --accent-soft: #e8f0f7;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #ffffff;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 24px;
+      line-height: 1.5;
+      word-break: keep-all;
+      line-break: strict;
+    }
+    main {
+      min-height: 100svh;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 32px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding-bottom: 18px;
+      border-bottom: 4px solid var(--accent);
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 38px;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .lead {
+      margin: 0;
+      max-width: 1100px;
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.5;
+    }
+    .roadmap {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 18px 0 16px;
+    }
+    .card {
+      min-width: 0;
+      padding: 18px 20px 16px;
+      border: 1px solid var(--line);
+      border-top: 6px solid var(--accent);
+      border-radius: 8px;
+      background: #fbfcfe;
+      display: flex;
+      flex-direction: column;
+    }
+    .when {
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    h3 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      line-height: 1.35;
+    }
+    .card p {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.5;
+    }
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+    footer {
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.45;
+    }
+    @media (max-height: 700px) {
+      main { padding-top: 16px; }
+      header { padding-bottom: 12px; }
+      .roadmap { margin: 12px 0 12px; gap: 14px; }
+      .card { padding: 14px 16px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">발표 마지막 · 로드맵</p>
+      <h1>일주일 · 한 달 · 세 달 뒤</h1>
+      <p class="lead">가장 많았던 틀린 이유부터 고치고, 평가의 빈틈을 채운 뒤 지원 준비 범위를 넓혀요.</p>
+    </header>
+
+    <section class="roadmap" aria-label="시점별 할 일과 달라지는 점">
+      <article class="card" aria-labelledby="week">
+        <p class="when" id="week">일주일 뒤</p>
+        <h3>할 일</h3>
+        <p>가장 많았던 틀린 이유인 결과가 빠진 입력을 고쳐 평가 세트에 넣고, 채점 절차를 점검해요.</p>
+        <h3>달라지는 점</h3>
+        <p>채점이 실제 성능을 보여 주고, 같은 실수가 반복되지 않아요.</p>
+      </article>
+
+      <article class="card" aria-labelledby="month">
+        <p class="when" id="month">한 달 뒤</p>
+        <h3>할 일</h3>
+        <p>경계 사례를 평가 세트에 더 넣고 판정 기준의 일관성을 확인해요.</p>
+        <h3>달라지는 점</h3>
+        <p>같은 조건의 공고에는 같은 판정이 돌아와요.</p>
+      </article>
+
+      <article class="card" aria-labelledby="quarter">
+        <p class="when" id="quarter">세 달 뒤</p>
+        <h3>할 일</h3>
+        <p>공고 검색·선별부터 알림 준비까지 자동화 범위를 넓혀요.</p>
+        <h3>달라지는 점</h3>
+        <p>검색·선별의 하루 2시간이 줄고 지원 준비가 끊김 없이 이어져요.</p>
+      </article>
+    </section>
+
+    <footer>
+      <p>출처: topic.html, eval/score.html, 평가 기록. topic.html과 score.html에 없는 숫자는 ‘아직’으로 두었어요.</p>
+    </footer>
+  </main>
+</body>
+</html>
