@@ -12,6 +12,9 @@
       --soft: #f3f5f7;
       --accent: #175e8c;
       --accent-soft: #e8f0f7;
+      --ok: #2a7a4b;
+      --fix: #c07a1a;
+      --bad: #a3312a;
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
@@ -20,8 +23,8 @@
       color: var(--ink);
       background: #ffffff;
       font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      font-size: 24px;
-      line-height: 1.5;
+      font-size: 22px;
+      line-height: 1.55;
       word-break: keep-all;
       line-break: strict;
     }
@@ -29,24 +32,24 @@
       min-height: 100svh;
       max-width: 1440px;
       margin: 0 auto;
-      padding: 24px 32px 20px;
+      padding: 20px 32px 16px;
       display: flex;
       flex-direction: column;
     }
     header {
-      padding-bottom: 18px;
+      padding-bottom: 14px;
       border-bottom: 4px solid var(--accent);
     }
     .eyebrow {
-      margin: 0 0 6px;
+      margin: 0 0 4px;
       color: var(--accent);
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 700;
       letter-spacing: 0.02em;
     }
     h1 {
-      margin: 0 0 8px;
-      font-size: 38px;
+      margin: 0 0 6px;
+      font-size: 34px;
       line-height: 1.25;
       letter-spacing: -0.01em;
     }
@@ -54,20 +57,38 @@
       margin: 0;
       max-width: 1100px;
       color: var(--muted);
-      font-size: 24px;
+      font-size: 22px;
       line-height: 1.5;
     }
-    .roadmap {
+    section {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 16px 0 10px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 26px;
+      line-height: 1.35;
+      color: var(--accent);
+      border-left: 5px solid var(--accent);
+      padding-left: 12px;
+    }
+    .grid {
       flex: 1;
       min-height: 0;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-      margin: 18px 0 16px;
+      gap: 14px;
+      margin: 0 0 12px;
+    }
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .card {
       min-width: 0;
-      padding: 18px 20px 16px;
+      padding: 16px 18px 14px;
       border: 1px solid var(--line);
       border-top: 6px solid var(--accent);
       border-radius: 8px;
@@ -75,77 +96,258 @@
       display: flex;
       flex-direction: column;
     }
+    .card.verify {
+      border-top-color: var(--ok);
+    }
+    .card.roadmap {
+      border-top-color: var(--accent);
+    }
     .when {
-      margin: 0 0 12px;
+      margin: 0 0 10px;
       color: var(--accent);
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 700;
       line-height: 1.3;
     }
     h3 {
       margin: 0 0 6px;
-      font-size: 26px;
+      font-size: 22px;
       line-height: 1.35;
     }
     .card p {
-      margin: 0 0 14px;
-      font-size: 24px;
+      margin: 0 0 10px;
+      font-size: 20px;
       line-height: 1.5;
     }
     .card p:last-child {
       margin-bottom: 0;
     }
-    footer {
-      padding-top: 16px;
+    .metric {
+      margin: 0 0 4px;
+      font-size: 20px;
+      line-height: 1.5;
+    }
+    .metric-row {
+      margin: 0 0 8px;
+      padding: 0 0 8px;
       border-top: 1px solid var(--line);
+    }
+    .metric-row:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-top: 0;
+    }
+    .metric-label {
+      margin: 0 0 2px;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.35;
       color: var(--muted);
-      font-size: 24px;
+    }
+    .metric-values {
+      margin: 0;
+      font-size: 20px;
       line-height: 1.45;
     }
+    .metric-values b {
+      color: var(--ink);
+    }
+    .ok { color: var(--ok); font-weight: 700; }
+    .fix { color: var(--fix); font-weight: 700; }
+    .bad { color: var(--bad); font-weight: 700; }
+    .note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.45;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .mp-section {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 10px 0 12px;
+    }
+    .mp-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0 0 8px;
+    }
+    .mp-card {
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--accent-soft);
+      display: flex;
+      flex-direction: column;
+    }
+    .mp-persona {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--accent);
+    }
+    .mp-criteria {
+      margin: 0 0 8px;
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .mp-criteria span {
+      display: inline-block;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 2px 8px;
+      margin: 2px 4px 2px 0;
+      font-size: 17px;
+      color: var(--muted);
+    }
+    .mp-judge {
+      margin-top: auto;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+    .mp-judge .result {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .result-ok { background: #d4edda; color: var(--ok); }
+    .result-fix { background: #fff3cd; color: var(--fix); }
+    .result-bad { background: #f8d7da; color: var(--bad); }
+    .result-none { background: #e9ecef; color: var(--muted); }
+    footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+    @media (max-width: 1100px) {
+      .grid, .grid.two { grid-template-columns: 1fr; }
+      .mp-grid { grid-template-columns: 1fr; }
+    }
     @media (max-height: 700px) {
-      main { padding-top: 16px; }
-      header { padding-bottom: 12px; }
-      .roadmap { margin: 12px 0 12px; gap: 14px; }
-      .card { padding: 14px 16px 12px; }
+      main { padding-top: 14px; }
+      header { padding-bottom: 10px; }
+      .grid { margin: 8px 0 8px; gap: 10px; }
+      .card { padding: 12px 14px 10px; }
     }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <p class="eyebrow">발표 마지막 · 로드맵</p>
-      <h1>일주일 · 한 달 · 세 달 뒤</h1>
-      <p class="lead">가장 많았던 틀린 이유부터 고치고, 평가의 빈틈을 채운 뒤 지원 준비 범위를 넓혀요.</p>
+      <p class="eyebrow">발표 마지막 · 검증 지표와 로드맵</p>
+      <h1>공시 적합성 서비스 — 1·2차 검증과 향후 로드맵</h1>
+      <p class="lead">페르소나 A(콘텐츠·T&S 4년) 기준으로 1차·2차 검증을 진행했고, 다중 페르소나 시연을 통해 기준값이 페르소나별로 달라야 한다는 점을 확인했어요.</p>
     </header>
 
-    <section class="roadmap" aria-label="시점별 할 일과 달라지는 점">
-      <article class="card" aria-labelledby="week">
-        <p class="when" id="week">일주일 뒤</p>
-        <h3>할 일</h3>
-        <p>가장 많았던 틀린 이유인 결과가 빠진 입력을 고쳐 평가 세트에 넣고, 채점 절차를 점검해요.</p>
-        <h3>달라지는 점</h3>
-        <p>채점이 실제 성능을 보여 주고, 같은 실수가 반복되지 않아요.</p>
-      </article>
+    <!-- 1·2차 검증 지표 -->
+    <section aria-label="1차 2차 검증 지표">
+      <h2>1·2차 검증 지표</h2>
+      <div class="grid">
+        <article class="card verify" aria-labelledby="v1">
+          <p class="when" id="v1">1차 검증</p>
+          <h3>무엇을 검증했나</h3>
+          <p>eval/cases.csv의 기대 답(정답)과 work/run1.csv의 1차 결과를 건마다 비교했어요. 10건 중 판정이 기대 답과 맞는지, 고칠 곳이 있는지, 틀렸는지를 봤어요.</p>
+          <h3>기준값 (페르소나 A)</h3>
+          <p class="note" style="border-top:none;padding-top:0;">경력 4년 ≥ 요구 경력, 연봉 3,500만↑ 또는 규모 50명↑ 또는 글로벌 기업, 콘텐츠·T&S 직무군, 중복 지원 제외.</p>
+          <h3>결과</h3>
+          <div class="metric-row"><p class="metric-label">맞음</p><p class="metric-values"><b class="ok">9</b> / 10</p></div>
+          <div class="metric-row"><p class="metric-label">고침</p><p class="metric-values"><b class="fix">1</b> (case-07)</p></div>
+          <div class="metric-row"><p class="metric-label">틀림</p><p class="metric-values"><b class="bad">0</b></p></div>
+          <p class="note">case-07은 "확인 필요" 판단을 "조건부 적합/확인 필요"로 고쳐야 했고, 연봉 4,000만↑·규모 80명으로 선별 기준 충족 내용을 추가해야 했어요.</p>
+        </article>
 
-      <article class="card" aria-labelledby="month">
-        <p class="when" id="month">한 달 뒤</p>
-        <h3>할 일</h3>
-        <p>경계 사례를 평가 세트에 더 넣고 판정 기준의 일관성을 확인해요.</p>
-        <h3>달라지는 점</h3>
-        <p>같은 조건의 공고에는 같은 판정이 돌아와요.</p>
-      </article>
+        <article class="card verify" aria-labelledby="v2">
+          <p class="when" id="v2">2차 검증</p>
+          <h3>무엇을 검증했나</h3>
+          <p>1차에서 고침으로 지적된 부분을 반영해 work/run2.csv로 다시 처리하고, 같은 기대 답과 비교했어요. 1차에서 틀린 판단이 2차에서 실제로 개선됐는지 봤어요.</p>
+          <h3>개선된 건</h3>
+          <p class="note" style="border-top:none;padding-top:0;">case-07: 1차 "확인 필요" → 2차 "조건부 적합/확인 필요"로 판정 정정. 연봉 4,000만↑·규모 80명 정보 추가.</p>
+          <h3>결과</h3>
+          <div class="metric-row"><p class="metric-label">맞음</p><p class="metric-values"><b class="ok">10</b> / 10</p></div>
+          <div class="metric-row"><p class="metric-label">고침</p><p class="metric-values"><b class="fix">0</b></p></div>
+          <div class="metric-row"><p class="metric-label">틀림</p><p class="metric-values"><b class="bad">0</b></p></div>
+          <p class="note">1차 9 → 2차 10으로 1건 개선. 나머지는 1차에서부터 기대 답과 일치해 변동 없었어요.</p>
+        </article>
 
-      <article class="card" aria-labelledby="quarter">
-        <p class="when" id="quarter">세 달 뒤</p>
-        <h3>할 일</h3>
-        <p>공고 검색·선별부터 알림 준비까지 자동화 범위를 넓혀요.</p>
-        <h3>달라지는 점</h3>
-        <p>검색·선별의 하루 2시간이 줄고 지원 준비가 끊김 없이 이어져요.</p>
-      </article>
+        <article class="card verify" aria-labelledby="v3">
+          <p class="when" id="v3">다중 페르소나 시연</p>
+          <h3>같은 공고, 다른 판정</h3>
+          <p>페르소나 A·B·C 기준으로 같은 공고를 판정하면 결과가 달라져요. 기준값이 페르소나별이어야 한다는 증거예요.</p>
+          <div class="mp-grid">
+            <div class="mp-card">
+              <p class="mp-persona">A: 콘텐츠·T&S 4년</p>
+              <p class="mp-criteria">경력 4년↑, 연봉 3,500만↑ <span>또는</span> 규모 50명↑ <span>또는</span> 글로벌, 콘텐츠·T&S 직무군</p>
+              <p class="mp-judge">디지털 콘텐츠 기획자(120명·연봉 3,200만·경력 2년) → <span class="result result-fix">확인 필요</span> <small>규모 충족, 연봉 미달. '또는' 조건 — 규모로 커버 가능한지 확인</small></p>
+            </div>
+            <div class="mp-card">
+              <p class="mp-persona">B: 마케팅 2년</p>
+              <p class="mp-criteria">경력 2년↑, 연봉 3,000만↑, <span>규모 100명↑</span>, 마케팅·브랜드 직무군</p>
+              <p class="mp-judge">같은 공고 → <span class="result result-ok">적합</span> <small>B의 모든 기준 충족 (규모 120명≥100명, 연봉 3,200만≥3,000만)</small></p>
+            </div>
+            <div class="mp-card">
+              <p class="mp-persona">C: 개발 5년</p>
+              <p class="mp-criteria">연봉 5,000만↑, 개발 직무군, 규모 안 따짐, <span>원격·자유로운 문화</span> 선호</p>
+              <p class="mp-judge">같은 공고 → <span class="result result-none">답 없음</span> <small>직무군 개발 아님. C는 개발만 찾음</small></p>
+            </div>
+          </div>
+          <p class="note">백엔드 개발자 공고는 C에게만 적합, 나머지 페르소나에겐 답 없음. 콘텐츠 마케팅 매니저(40명 스타트업)는 A·B 모두 확인 필요지만, B가 규모 기준(100명)을 크게 밑들어 더 심각한 확인 필요.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 향후 로드맵 -->
+    <section aria-label="향후 로드맵">
+      <h2>향후 로드맵</h2>
+      <div class="grid two">
+        <article class="card roadmap" aria-labelledby="short">
+          <p class="when" id="short">단기 (이번 주 ~ 2주)</p>
+          <h3>기준값 파라미터화</h3>
+          <p>현재 하드코딩된 기준값(경력·연봉·규모·직무군·선호)을 사용자 입력으로 받는 구조로 바꿔요. 페르소나 A·B·C 3종의 기준값을 설정 파일로 분리해요.</p>
+          <h3>페르소나 B·C 테스트 케이스</h3>
+          <p>페르소나 B(마케팅 2년)·C(개발 5년) 기준의 테스트 케이스 10건 내외와 기대 답을 작성해요. 같은 공고를 여러 페르소나 기준으로 재판정하는 케이스도 포함해요.</p>
+          <h3>발표 반영</h3>
+          <p class="note" style="border-top:none;padding-top:0;">현재 score.html에 1·2차 검증 지표와 다중 페르소나 시연 섹션을 반영했고, multi-persona-verification.md에 상세 내용을 정리했어요.</p>
+        </article>
+
+        <article class="card roadmap" aria-labelledby="mid">
+          <p class="when" id="mid">중기 (1~2개월)</p>
+          <h3>페르소나별 1차·2차 검증 실행</h3>
+          <p>페르소나 B·C 기준으로 실제 LLM 판정을 수행하고, 1차→검토→2차→비교까지 진행해요. 페르소나별로 1차보다 2차에서 몇 건 더 맞았는지, 무엇이 개선됐는지 확인해요.</p>
+          <h3>다중 페르소나 채점표(score.html) 확장</h3>
+          <p>페르소나 선택·시전환 기능을 추가하고, 페르소나별 1차·2차 결과를 표시해요. 지금은 페르소나 A만 채점 가능한 구조를 B·C도 채점할 수 있게 바꿔요.</p>
+          <h3>기준값 유효성 점검</h3>
+          <p class="note" style="border-top:none;padding-top:0;">페르소나별로 다른 기준값이 실제로 합리적인 판정을 내는지, 경계 사례에서 일관된 판정이 나오는지 확인해요.</p>
+        </article>
+
+        <article class="card roadmap" aria-labelledby="long">
+          <p class="when" id="long">장기 (3개월~)</p>
+          <h3>사용자 프로필 입력 → 기준값 자동 설정</h3>
+          <p>사용자가 본인 경력·희망 직무·기준(연봉/규모/문화 등)을 입력하면, 그에 맞는 페르소나/기준값이 자동 설정되도록 해요. '나' 전용이 아니라 누구나 자기 기준으로 쓸 수 있게 해요.</p>
+          <h3>검색·선별 자동화 범위 확대</h3>
+          <p>공고 검색·선별부터 알림 준비까지 자동화 범위를 넓혀요. 현재는 JD 분석·판정에 집중하고, 검색·수집은 별도 과제로 남겨요.</p>
+          <h3>실제 지원 파이프라인 연동</h3>
+          <p class="note" style="border-top:none;padding-top:0;">맞춤 이력서·초안 알림이 실제 지원 준비 흐름(공고 확인→이력서 작성→제출)에서 끊김 없이 쓰이도록 해요.</p>
+        </article>
+      </div>
     </section>
 
     <footer>
-      <p>출처: topic.html, eval/score.html, 평가 기록. topic.html과 score.html에 없는 숫자는 ‘아직’으로 두었어요.</p>
+      <p>출처: eval/cases.csv, work/run1.csv·run2.csv, eval/score.html, eval/multi-persona-verification.md.<br>
+      페르소나 A 기준 1·2차 검증 결과이며, 페르소나 B·C는 시연·설계 단계예요. 기준값은 아직 '나'(페르소나 A)에게 고정되어 있어요.</p>
     </footer>
   </main>
 </body>
